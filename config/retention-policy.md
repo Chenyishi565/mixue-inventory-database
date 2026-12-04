@@ -1,0 +1,4 @@
+# Retention policy
+Implemented: local script removes matching mixue_backup_*.dump files older than seven days following successful backup. It does not purge cloud databases or encrypted archives. Seven days is a time window, not a guaranteed count of seven successful copies. Failed or missed runs can leave gaps.
+
+Proposed: keep seven daily verified protected backups, one independent off-site copy refreshed daily, and four weekly protected copies if approved storage allows. Never remove the last verified good backup during an outage. Review before deleting; record date and operator. Keep passphrases separately and restrict access to the backup folder. Raw dumps and decrypted temporary files are not encrypted on the current D: drive; migrate to approved encrypted storage and remove temporary files only after verifying a protected replacement. Never publish dumps or keys.
