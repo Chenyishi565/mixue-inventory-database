@@ -1,0 +1,30 @@
+﻿
+7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
+
+Scanning the drive for archives:
+1 file, 4225 bytes (5 KiB)
+
+Listing archive: D:\MixueBackups\encrypted\mixue_verified_v2.7z
+
+
+Enter password (will not be echoed):
+--
+Path = D:\MixueBackups\encrypted\mixue_verified_v2.7z
+Type = 7z
+Physical Size = 4225
+Headers Size = 257
+Method = LZMA2:24k 7zAES
+Solid = -
+Blocks = 1
+
+----------
+Path = mixue_backup_20261204_134134.dump
+Size = 21132
+Packed Size = 3968
+Modified = 2026-12-04 13:41:34.0000000
+Attributes = A
+CRC = 3AB2628F
+Encrypted = +
+Method = LZMA2:24k 7zAES:19
+Block = 0
+

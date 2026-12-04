@@ -1,0 +1,13 @@
+Restore database created: school_db_testify_20261130_103353 at 11/30/2026 10:37:20
+
+RECOVERY ACTIONS AND RESULTS
+
+Backup checksum verified: True
+Restore started: 11/30/2026 10:37:28
+Restore completed: 11/30/2026 10:37:28
+Restore exit code: 0
+Row count verification: True
+Data content verification: True
+Recovery verification completed: 11/30/2026 10:38:46
+Recovery workflow duration: 154.7829343 seconds
+Recovery checks passed: True

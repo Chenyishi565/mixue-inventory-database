@@ -19,3 +19,8 @@ backups/
 raw_screenshots/
 Screenshot *.png
 mixue_cp4_cloud*.sql
+
+# Encrypted backup protection
+*.7z
+encrypted/
+decrypt_test*/
