@@ -384,4 +384,3 @@ ALTER TABLE ONLY public.inventory_transactions
 --
 
 \unrestrict GK0SG92atR19x3YnpbK8hXl6d05TtVvCBQBgbn0okFCmQdPcjvA2fejUNVeQb8x
-
