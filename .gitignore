@@ -1,0 +1,21 @@
+# Credentials and connection configuration
+.env
+.env.*
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+.pgpass
+pgpass.conf
+*connection*.json
+*credentials*
+# Private backups and raw evidence
+*.dump
+*.backup
+*.zip
+cloud_backup/
+backups/
+raw_screenshots/
+Screenshot *.png
+mixue_cp4_cloud*.sql
