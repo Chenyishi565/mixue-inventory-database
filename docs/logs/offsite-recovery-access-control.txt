@@ -1,0 +1,9 @@
+﻿D:\MixueOffsiteRecovery BUILTIN\Administrators:(OI)(CI)(F)
+                        NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                        CHEN-PC\???:(OI)(CI)(F)
+
+D:\MixueOffsiteRecovery\mixue_backup_20261205_141628.dump BUILTIN\Administrators:(I)(F)
+                                                          NT AUTHORITY\SYSTEM:(I)(F)
+                                                          CHEN-PC\???:(I)(F)
+
+Successfully processed 2 files; Failed processing 0 files
