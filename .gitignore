@@ -24,3 +24,11 @@ mixue_cp4_cloud*.sql
 *.7z
 encrypted/
 decrypt_test*/
+
+# Backup encryption secrets and recovery data
+*.dpapi
+private/
+protected/
+*.7z
+*.pending
+*.bak

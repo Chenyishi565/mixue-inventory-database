@@ -1,4 +1,4 @@
-
+﻿
 # ==========================================
 # Mixue PostgreSQL Automatic Backup Script
 # Database: school_db
@@ -94,9 +94,16 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Write-Log "WARNING: Temporary backup file could not be removed."
     }
+# Encrypt backups and copy protected archives to offsite storage
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\MixueBackups\protect-backups.ps1"
 
-    # Step 8: Keep backups for 7 days
-    $cutoffDate = (Get-Date).AddDays(-7)
+if ($LASTEXITCODE -ne 0) {
+    throw "Backup encryption or offsite copy failed."
+}
+
+Write-Log "SUCCESS: Backup encryption and offsite folder copy completed."
+    # Step 8: Keep backups for 30 days
+    $cutoffDate = (Get-Date).AddDays(-30)
 
     Get-ChildItem -Path $backupFolder -Filter "mixue_backup_*.dump" -File |
         Where-Object { $_.LastWriteTime -lt $cutoffDate } |
@@ -118,3 +125,4 @@ catch {
 
     exit 1
 }
+

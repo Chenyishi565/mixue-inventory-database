@@ -1,15 +1,16 @@
-# SMAART results — half-page working summary
-Specific: protect inventory and stock movement information. Measurable: use backup age, recovery duration, checksums and recovery tests. Achievable: small PostgreSQL prototype. Accountable: proposed IT custodian and manager. Relevant: inventory continuity. Time-bound: evidence as at 4 December 2026.
+# SMAART results — original S1 reconciliation
+Source: 202100275_S1_Requirements.pdf, saved 3 November 2026, requirements REQ-01–09. Evidence through 4 December 2026.
 
-Original S1/S2 mission and numerical targets have not been supplied. The table compares proposed or assignment-defined targets, not purported original goals. Replace with every original target verbatim after retrieving the planning document.
-
-| Target | Actual result | Explanation / status |
+| Original requirement | Observed outcome | Assessment |
 |---|---|---|
-| Proposed RPO <=24 h | ~107 h 42 min between verified backups 30 Nov–4 Dec | Missed; Docker unavailable, repairs configured; unattended follow-up pending |
-| Proposed RTO <=30 min | 2.58 min full CP3 drill | Met in drill only; full outage not measured |
-| Daily 02:00 backup | Configured; missed runs occurred | Manual task on 4 Dec successful |
-| Seven-day retention | Implemented age-based deletion | Not seven guaranteed restore points |
-| Checksum match | True in local and encrypted recovery tests | Demonstrated |
-| Matching six count checks | 6/6 for CP4 and encrypted restore | Demonstrated on synthetic data |
-| Assignment >=12 commits | 14 reported after the evidence push | Count met; verify final git log |
-| Assignment >=8 commit dates | 1 at preparation time | Not attainable by 9 Dec using only new dates; seek genuine older history or teacher guidance |
+| REQ-01: Create, view and update at least 30 synthetic inventory items | Four products and inventory rows in verified snapshot | Not met |
+| REQ-02: Trace received, used and adjusted stock with date, quantity and user | Sale and quantity audit demonstrated; other movement types not fully tested | Partial |
+| REQ-03: Primary and foreign keys; reject invalid references | Keys restored; invalid-reference test evidence must be retained | Implemented; negative test to confirm |
+| REQ-04: At least two roles; deny staff administrative actions | Admin and staff, tested staff restrictions | Demonstrated |
+| REQ-05: Authentication, no public database port, synthetic passwords | Authentication and restricted cloud access tested; local port exposure not independently confirmed | Partial |
+| REQ-06: One valid backup per 24 hours; retain 30 days | Missed backups; original script retains seven days | Not met; revised policy proposed |
+| REQ-07: RPO at most 24 hours | Over four days between verified backups 30 Nov–4 Dec | Not consistently met |
+| REQ-08: RTO within two hours | CP3 full drill approximately 155 seconds; automated restore workflow 0.9563493 seconds | Met in tested prototype scenario only |
+| REQ-09: 100% row-count and checksum match | Six count checks matched; backup SHA256 matched after decryption | Demonstrated for tested snapshot |
+
+This separate synthetic prototype protects inventory items, balances and stock movement history, not Mixue's live system. The student is accountable for testing and reporting results; branch staff responsibilities remain proposed. No untested target is claimed as achieved. The original 30-day retention and two-hour RTO replace the incorrect provisional figures in earlier drafts.
