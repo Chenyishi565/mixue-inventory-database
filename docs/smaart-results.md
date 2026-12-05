@@ -11,5 +11,5 @@ Original S1/S2 mission and numerical targets have not been supplied. The table c
 | Seven-day retention | Implemented age-based deletion | Not seven guaranteed restore points |
 | Checksum match | True in local and encrypted recovery tests | Demonstrated |
 | Matching six count checks | 6/6 for CP4 and encrypted restore | Demonstrated on synthetic data |
-| Assignment >=12 commits | 3 at preparation time | Pending; update from git log |
+| Assignment >=12 commits | 14 reported after the evidence push | Count met; verify final git log |
 | Assignment >=8 commit dates | 1 at preparation time | Not attainable by 9 Dec using only new dates; seek genuine older history or teacher guidance |

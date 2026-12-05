@@ -3,7 +3,9 @@
 **IT321–IT352 Database Administration and Applications | Mixue | 4 December 2026**
 
 Student ID: 202100275
-Repository and commit: [enter after push]
+Repository: https://github.com/Chenyishi565/mixue-inventory-database
+
+Source snapshot: a02448a2ea315fc1a842c09d45da3eae2d7bf5ae
 
 ## 1. Scope and environment
 
@@ -58,7 +60,7 @@ The database objects and tested data migrated successfully. Ownership and grants
 
 ## 8. Submission and limitations
 
-The technical evidence is based on supplied logs and selected screenshots, not a fresh execution by the report author. The local schema was inspected, but a new full local catalog comparison was not captured here. The cloud restore did not test restored staff privileges. The live five-minute explanation and teacher-requested change remain to be completed without AI. Student ID, repository URL and final commit must be confirmed before submission.
+The technical evidence is based on supplied logs and selected screenshots, not a fresh execution by the report author. The local schema was inspected, but a new full local catalog comparison was not captured here. The cloud restore did not test restored staff privileges. The live five-minute explanation and teacher-requested change remain to be completed without AI. Confirm student ID and the final pushed commit before submission.
 
 ## Evidence index
 
