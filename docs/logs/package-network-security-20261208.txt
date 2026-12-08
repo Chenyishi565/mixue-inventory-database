@@ -1,0 +1,82 @@
+﻿
+
+Name                          : Mixue-PostgreSQL-Block-External
+ID                            : Mixue-PostgreSQL-Block-External
+DisplayName                   : Mixue PostgreSQL - Block External Access
+Group                         : 
+Enabled                       : True
+Profile                       : Any
+Platform                      : {}
+Direction                     : Inbound
+Action                        : Block
+EdgeTraversalPolicy           : Block
+LSM                           : False
+PrimaryStatus                 : OK
+Status                        : The rule was parsed successfully from the store. (65536)
+EnforcementStatus             : {ProfileInactive, Enforced, Enforced, Enforced}
+PolicyStoreSourceType         : Local
+Caption                       : 
+Description                   : 
+ElementName                   : Mixue PostgreSQL - Block External Access
+InstanceID                    : Mixue-PostgreSQL-Block-External
+CommonName                    : 
+PolicyKeywords                : 
+PolicyDecisionStrategy        : 2
+PolicyRoles                   : 
+ConditionListType             : 3
+CreationClassName             : MSFT|FW|FirewallRule|Mixue-PostgreSQL-Block-External
+ExecutionStrategy             : 2
+Mandatory                     : 
+PolicyRuleName                : 
+Priority                      : 
+RuleUsage                     : 
+SequencedActions              : 3
+SystemCreationClassName       : 
+SystemName                    : 
+DisplayGroup                  : 
+LocalOnlyMapping              : False
+LooseSourceMapping            : False
+Owner                         : 
+PackageFamilyName             : 
+Platforms                     : {}
+PolicyAppId                   : 
+PolicyStoreSource             : PersistentStore
+Profiles                      : 0
+RemoteDynamicKeywordAddresses : {}
+RuleGroup                     : 
+StatusCode                    : 65536
+PSComputerName                : 
+CimClass                      : root/standardcimv2:MSFT_NetFirewallRule
+CimInstanceProperties         : {Caption, Description, ElementName, InstanceID...}
+CimSystemProperties           : Microsoft.Management.Infrastructure.CimSystemProperties
+
+
+
+
+
+Protocol      : TCP
+LocalPort     : 5433
+RemotePort    : Any
+IcmpType      : Any
+DynamicTarget : Any
+
+
+
+
+
+InterfaceType : Wired, Wireless
+
+
+
+
+
+ComputerName     : 127.0.0.1
+RemoteAddress    : 127.0.0.1
+RemotePort       : 5433
+InterfaceAlias   : Loopback Pseudo-Interface 1
+SourceAddress    : 127.0.0.1
+TcpTestSucceeded : True
+
+
+
+/var/run/postgresql:5432 - accepting connections

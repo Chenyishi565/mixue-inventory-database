@@ -10,3 +10,8 @@ Reconstructed from available ChatGPT interactions; exact earlier prompt history 
 | Final package | AI drafted English documents, new helper scripts, reflection prompts and source comparison | Student reviews, tests scripts, confirms facts and commits genuine work | Both scripts executed twice successfully in the student's Windows/Docker environment; no invented peer test or original targets |
 
 AI was used for writing and technical assistance, not as proof that a test occurred. No AI is permitted during the live check. Never enter real credentials into an AI tool.
+
+## Package AI assistance - 8 December 2026
+
+Student supplied actual PowerShell/SQL output and requested step-by-step continuation of the Package assignment. AI proposed seed data, stock procedures, integrity/role tests, SHA256/content comparisons, recovery and cloud commands, and documentation revisions. Student ran the commands and returned output showing successful tests, observed failures, and corrective actions. Student supplied the peer test record and photographs; AI organized the evidence, anonymized the repository record, and drafted the login clarification. No independent retest or unrecorded feedback was invented.
+Evidence: dated package logs under docs/logs and the SQL scripts under database/. The commit containing this update must be linked after the actual Git commit is created; no hash is invented.

@@ -1,25 +1,25 @@
 # Final Disaster Recovery Plan
-**Mixue Muak Lek inventory database | ROOTED Testify & Exchange | 4 December 2026**
+**Mixue Muak Lek inventory database | ROOTED Testify & Exchange | Updated 8 December 2026**
 
 Status: tested academic prototype using synthetic data. Proposed operational targets and responsibilities require store approval. This plan does not certify the store's production system.
 
 ## 1. Scope
-Local PostgreSQL 17 in Docker (`dba-postgres`, `school_db`), products, inventory, inventory_transactions, inventory_audit, app_users and low_stock_items view; keys, indexes, stored procedure, trigger and access rules. Aiven PostgreSQL 18 is the off-site copy. CloudBeaver is the management interface. Real customer records, payment systems and production credentials are excluded.
+Local PostgreSQL 17 in Docker (`dba-postgres`, `school_db`), products, inventory, inventory_transactions, inventory_audit, app_users and low_stock_items view; keys, indexes, three stock procedures, trigger and access rules. Aiven PostgreSQL 18 is the off-site snapshot. CloudBeaver is the management interface. Real customer records, payment systems and production credentials are excluded.
 
 ## 2. Recovery objectives
-Proposed RPO: 24 hours (maximum tolerable loss of inventory changes). Proposed RTO: 30 minutes from recognition of a database outage to verified availability. These are proposed targets, not a reconstruction of the missing original SMAART mission.
+Original S1 RPO target: 24 hours (maximum tolerable loss of inventory changes). Original S1 RTO target: two hours from recognition of a database outage to verified availability. These targets are reconciled with the original S1 requirements.
 
 ## 3. Rationale
-Daily stock reconciliation and replenishment need recent quantities; a one-day gap may be reconciled from authorized paper records. A 30-minute recovery target limits disruption during a shift. The store manager must approve these assumptions. Full host loss and cloud cutover have not been timed.
+Daily stock reconciliation and replenishment need recent quantities; a one-day gap may be reconciled from authorized paper records. A two-hour recovery target limits disruption during a shift. The store manager must approve these assumptions. Full host loss and cloud cutover have not been timed.
 
 ## 4. Backup design
-A custom-format full pg_dump is scheduled at 02:00 Thailand time each day. The existing script checks nonzero size, archive listing and source/destination SHA256; it removes local dumps older than seven days after successful backup. The gap between successful backups on 30 November 02:00:02 and 4 December 13:41:35 was about 107 hours 42 minutes, so a continuous 24-hour RPO was not achieved. Docker restart policy and scheduler catch-up/retry were configured on 4 December; manually triggered task succeeded. Unattended success remains to be observed. An off-site refresh at least daily is proposed, not automated or demonstrated.
+A custom-format full pg_dump is scheduled at 02:00 Thailand time each day. The existing script checks nonzero size, archive listing and source/destination SHA256; it removes matching local raw dumps older than 30 days after successful protection. The age-based cleanup does not explicitly preserve the last known-good copy; a separate approved safeguard is recommended. The gap between successful backups on 30 November 02:00:02 and 4 December 13:41:35 was about 107 hours 42 minutes, so a continuous 24-hour RPO was not achieved. Docker restart policy and scheduler catch-up/retry were configured on 4 December; manually triggered task succeeded. An unattended run succeeded on 5 December before the integrated protection workflow was finalized. Runs on 6-8 December failed. The integrated workflow was manually triggered successfully on 8 December; the next unattended run and remote synchronization require verification.
 
 ## 5. Locations
-Local: D:/MixueBackups. Off-site: Aiven service in Singapore, database mixue_cp4_cloud, imported and validated on 4 December. Independent cloud restore target mixue_cp4_restore. The cloud dump itself was saved locally; the remote database is a point-in-time copy, not continuous replication or an independent immutable archive. Proposed: encrypted daily export to a separately controlled off-site location plus offline copy; confirm budget and provider expiry first.
+Local: D:/MixueBackups. Off-site: Aiven service in Singapore, database mixue_cp4_cloud, imported and validated on 4 December. Independent cloud restore target mixue_cp4_restore. The latest 8 December snapshot is in mixue_package_final. The cloud dump itself was saved locally; the remote database is a point-in-time copy, not continuous replication or an independent immutable archive. Proposed: encrypted daily export to a separately controlled off-site location plus offline copy; confirm budget and provider expiry first.
 
 ## 6. Protection
-Cloud TLS verify-full with provider CA, TLS 1.3, restricted IP allowlist, rejected wrong password, read-only staff SELECT permitted and DELETE denied. No passwords, CA files, dumps or private records in Git. D: BitLocker reported 0% encrypted. One AES-256 7z archive with encrypted headers was decrypted successfully and SHA256 matched. Other raw dumps remain unencrypted; automatic encryption and off-site key custody are open controls. Restrict filesystem access, keep archive passphrase separately in an approved password manager, and use a protected volume before handling real data. Do not claim TLS protects data at rest.
+Cloud TLS verify-full with provider CA, TLS 1.3, restricted IP allowlist, rejected wrong password, read-only staff SELECT permitted and DELETE denied. No passwords, CA files, dumps or private records in Git. D: BitLocker reported 0% encrypted. One AES-256 7z archive with encrypted headers was decrypted successfully and SHA256 matched. Raw dumps remain unencrypted at filesystem level. Automated AES-256 archive creation and local offsite folder copying were demonstrated on 5 and 8 December. A 5 December OneDrive download and restore matched archive and dump hashes (docs/logs/offsite-cloud-integrity.txt and offsite-cloud-recovery.txt). Independent remote synchronization of the final 8 December copy and offsite key custody remain separate controls. Restrict filesystem access, keep archive passphrase separately in an approved password manager, and use a protected volume before handling real data. Do not claim TLS protects data at rest.
 
 ## 7. Tested recovery
 1. Stop application writes and alert the manager; do not overwrite the original.
@@ -44,4 +44,26 @@ Store manager: incident owner and cutover approval; contact via approved store c
 ## 10. Testing and review
 Daily: verify success log and newest backup age. Weekly: verify archive and hash, review missed tasks. Monthly: timed isolated restore including access and functional checks. Quarterly and after major changes: rehearse host loss, review targets, cloud expiry, encryption and contacts. These are proposed operational frequencies. Record owner, date, result and corrective action.
 
-Evidence: docs/logs/cp3/recovery_summary.txt, restore_timing.txt, checksum_verification.txt, integrity_verification.txt; docs/logs/final-backup.log, scheduler-settings.txt, encryption-verification.txt, encrypted-restore-timing.txt and matching counts; docs/cp4-evidence.md. Open issues: unattended backup follow-up, encrypted storage for all copies, independent off-site schedule, original SMAART targets, and classmate runbook test.
+Evidence: docs/logs/cp3/recovery_summary.txt, restore_timing.txt, checksum_verification.txt, integrity_verification.txt; docs/logs/final-backup.log, scheduler-settings.txt, encryption-verification.txt, encrypted-restore-timing.txt and matching counts; docs/cp4-evidence.md. Open issues: integrated unattended backup follow-up, protected raw storage, independently verified remote synchronization, continuous RPO, and separate peer runbook-v2 retest (not reported).
+
+
+## Operational update - 8 December 2026
+
+- The backup retention policy was revised to 30 days.
+- Automated encryption and offsite folder copying were
+  successfully demonstrated on December 5 and 8.
+- Docker unavailability caused three scheduled backup failures.
+- The December 8 recovery task completed successfully.
+- Container restart policy: always.
+- Continuous 24-hour RPO remains unachieved.
+- The next unattended backup requires verification.
+- Offsite folder copying does not by itself prove remote
+  cloud synchronization.
+- See docs/docker-availability-incident.md.
+
+## Final snapshot and cloud verification - 8 December 2026
+
+The selected backup is mixue_backup_20261208_122953.dump (25891 bytes). SHA256 matched the protection record. The backup was restored into a separate local database with exit code 0; pg_restore took 0.1354956 seconds and the helper workflow took 0.9733859 seconds. Six dataset counts and content hashes matched. Role permissions were reapplied because the restore used --no-acl; integrity, stock procedures and role tests passed.
+Aiven PostgreSQL 18.7 database mixue_package_final was restored from the same snapshot with verify-full/TLS 1.3. All six content comparisons matched before and after rollback tests. Cloud tests ran as avnadmin; local role authorization is not evidence of cloud ordinary-role authorization.
+Windows firewall blocks wired/wireless inbound TCP 5433; local loopback works. External-device denial is untested. Docker port publication is still on all interfaces.
+The RPO target remains unmet historically; backup failures on 6-8 December were resolved on 8 December. The next unattended run must be checked. Thirty-day retention is a configured raw-file age window, not proof of 30 successful backups.

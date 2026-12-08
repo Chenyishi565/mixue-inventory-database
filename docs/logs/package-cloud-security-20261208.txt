@@ -1,0 +1,5 @@
+  current_database   | current_user |                                                 version                                                  | ssl | tls_version |         cipher         
+---------------------+--------------+----------------------------------------------------------------------------------------------------------+-----+-------------+------------------------
+ mixue_package_final | avnadmin     | PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.3.1 20260722 (Red Hat 15.3.1-1), 64-bit | t   | TLSv1.3     | TLS_AES_256_GCM_SHA384
+(1 row)
+

@@ -1,4 +1,4 @@
-﻿# Backup Access Control Incident
+# Backup Access Control Incident
 
 Date: 2026-12-05
 

@@ -1,0 +1,12 @@
+﻿
+
+LastRunTime        : 2026/12/8 12:12:03
+LastTaskResult     : 0
+NextRunTime        : 2026/12/9 2:00:00
+NumberOfMissedRuns : 0
+TaskName           : Mixue PostgreSQL Daily Backup
+TaskPath           : 
+PSComputerName     : 
+
+
+

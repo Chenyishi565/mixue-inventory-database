@@ -1,0 +1,6 @@
+app_users|2
+inventory|30
+inventory_audit|1
+inventory_transactions|1
+low_stock_items|4
+products|30

@@ -1,14 +1,12 @@
 # Mixue Muak Lek — inventory resilience handover
-**One-page organisation summary | Academic prototype, 4 December 2026**
+**One-page organisation summary | Academic prototype | 8 December 2026**
 
-Purpose: protect the store's inventory information so staff can find stock quantities and recover from accidental loss. The prototype uses synthetic products and users; it is not a live store deployment.
+Purpose: protect inventory information and support replenishment and recovery. The prototype uses synthetic products and users; it does not connect to the store's production system.
 
-What is available: a PostgreSQL inventory database, low-stock view, sale procedure that checks quantities, transaction history and automatic audit record. A successful sale updates stock and records the movement together; invalid sales are refused. A separate cloud copy was tested with secure connections and restricted staff access.
+Available: 30 products and inventory records, low-stock view (4 items), IN/OUT/ADJUST procedures with input checks, transaction history and automatic audit. Staff can inspect stock, while the administrator executes stock procedures. A peer successfully queried the isolated restored database using the staff account.
 
-What was proven: the 30 November recovery workflow completed in approximately 2.58 minutes in a small test environment. On 4 December, an encrypted archive was unlocked, its checksum matched and the database was restored with matching counts and working stock logic. A cloud backup also restored successfully to a separate database. Two automated helper tests passed, with the second restore command taking 0.150 seconds and its script workflow 0.956 seconds (excluding outage recognition and business cutover).
+Proven in the lab: CP3 full drill 154.7829343 seconds; latest local restore command 0.1354956 seconds, helper workflow 0.9733859 seconds. Six dataset counts and hashes matched the original, local recovery and Aiven snapshot. Local/restore role tests and cloud business tests passed. The 5 December OneDrive download/restore test matched archive and dump hashes; 8 December encrypted folder-copy protection passed. Peer runbook test: PASS with minor assistance, 10 minutes.
 
-Daily routine: check the backup log after opening, tell IT if the latest copy is over 24 hours old, and keep a paper record of changes during downtime. Staff should not use the administrator login or overwrite the database. Manager approval is required before switching to recovered data.
+Daily routine: verify Docker, latest successful backup and full protection completion, report failures or a copy older than 24 hours, and keep authorized paper stock records during downtime. Staff should not use admin credentials or overwrite the original database. Manager approves reopening after IT verifies the recovery.
 
-Important limitations: missed backups occurred when Docker was unavailable. Catch-up and retry settings were changed; automatic success still needs observation. Only one archive was tested for encryption; raw local copies remain unencrypted. The cloud copy is not automatically synchronized and service availability/cost must be reviewed. Proposed targets are 24-hour data-loss window and 30-minute restoration; manager approval and realistic outage drills are needed.
-
-Handover: nominate a primary and alternate IT custodian; keep private contact and password records separately. Use the staff runbook and review recovery monthly. The repository contains synthetic demonstration scripts and sanitized evidence, not production data.
+Original S1 objectives as reconciled in the project record: RPO 24 hours; RTO two hours; 30-day retention. Lab RTO demonstrated; historical RPO not consistently met. Three 02:00 runs failed on 6–8 December. Raw dumps remain unencrypted at filesystem level; final remote synchronization, external-port denial and cloud ordinary-role permissions need validation. Cloud snapshot is not live replication. Nominate primary and alternate IT custodians and review service cost/expiry, key custody and recovery drills before any real deployment.
