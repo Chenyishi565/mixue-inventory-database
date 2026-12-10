@@ -30,10 +30,8 @@ jobs:
           --health-timeout 5s
           --health-retries 15
     env:
-      PG_CONTAINER: ${{ job.services.postgres.id }}
       SOURCE_DB: mixue_restore_test_ci_source
       RECOVERY_DB: mixue_restore_test_ci_recovered
-      EVIDENCE: ${{ runner.temp }}/mixue-ci-evidence
     defaults:
       run:
         shell: bash
@@ -43,6 +41,13 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Configure runner environment
+        env:
+          SERVICE_ID: ${{ job.services.postgres.id }}
+        run: |
+          echo "PG_CONTAINER=$SERVICE_ID" >> "$GITHUB_ENV"
+          echo "EVIDENCE=$RUNNER_TEMP/mixue-ci-evidence" >> "$GITHUB_ENV"
 
       - name: Check SQL files and initialize disposable roles
         run: |
