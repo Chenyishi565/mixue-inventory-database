@@ -1,0 +1,170 @@
+name: Mixue PostgreSQL CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mixue-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-ci:
+    name: PostgreSQL 17 - SQL, security and disaster recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-ephemeral-password
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      PG_CONTAINER: ${{ job.services.postgres.id }}
+      SOURCE_DB: mixue_restore_test_ci_source
+      RECOVERY_DB: mixue_restore_test_ci_recovered
+      EVIDENCE: ${{ runner.temp }}/mixue-ci-evidence
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check SQL files and initialize disposable roles
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          for f in cp4_schema cp4_logic package_seed package_stock_logic package_recovery_permissions package_security package_integrity_tests package_stock_tests package_role_tests package_permission_check package_snapshot_checks; do
+            test -s "database/$f.sql"
+          done
+          docker exec "$PG_CONTAINER" pg_isready -U postgres -d postgres
+          docker exec "$PG_CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'SELECT version();' | tee "$EVIDENCE/postgres-version.txt"
+          docker exec "$PG_CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE mixue_admin LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE; CREATE ROLE mixue_staff LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;'
+          docker exec "$PG_CONTAINER" createdb -U postgres mixue_ci_schema_smoke
+          docker exec "$PG_CONTAINER" createdb -U postgres "$SOURCE_DB"
+          docker exec "$PG_CONTAINER" createdb -U postgres "$RECOVERY_DB"
+
+      - name: Validate baseline schema and CP4 transaction rollback
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d mixue_ci_schema_smoke -v ON_ERROR_STOP=1 -f - < database/cp4_schema.sql 2>&1 | tee "$EVIDENCE/schema-smoke.log"
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d "$SOURCE_DB" -v ON_ERROR_STOP=1 -f - < database/cp4_logic.sql 2>&1 | tee "$EVIDENCE/cp4-logic.log"
+          grep -Fq 'CP4 local SQL tests passed.' "$EVIDENCE/cp4-logic.log"
+
+      - name: Install final inventory logic, seed and permissions
+        run: |
+          set -euo pipefail
+          # Both CI databases are disposable; the recovery ACL script checks their names.
+          for f in package_seed package_stock_logic package_recovery_permissions package_security; do
+            docker exec -i "$PG_CONTAINER" psql -X -U postgres -d "$SOURCE_DB" -v ON_ERROR_STOP=1 -f - < "database/$f.sql" 2>&1 | tee "$EVIDENCE/source-$f.log"
+          done
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d "$SOURCE_DB" -v ON_ERROR_STOP=1 <<'SQL' | tee "$EVIDENCE/source-count-assertions.log"
+          DO $$
+          BEGIN
+            IF (SELECT count(*) FROM public.products) <> 30
+              OR (SELECT count(*) FROM public.inventory) <> 30
+              OR (SELECT count(*) FROM public.app_users) <> 2
+              OR (SELECT count(*) FROM public.inventory_transactions) <> 1
+              OR (SELECT count(*) FROM public.inventory_audit) <> 1
+              OR (SELECT count(*) FROM public.low_stock_items) <> 4
+            THEN RAISE EXCEPTION 'Unexpected synthetic dataset'; END IF;
+          END;
+          $$;
+          SQL
+
+      - name: Test source inventory, integrity and role security
+        run: |
+          set -euo pipefail
+          snapshot() {
+            docker exec -i -e 'PGOPTIONS=-c timezone=UTC' "$PG_CONTAINER" psql -X -U postgres -d "$SOURCE_DB" -At -v ON_ERROR_STOP=1 -f - < database/package_snapshot_checks.sql
+          }
+          snapshot > "$EVIDENCE/source-before.txt"
+          for f in package_integrity_tests package_stock_tests package_role_tests package_permission_check; do
+            docker exec -i "$PG_CONTAINER" psql -X -U postgres -d "$SOURCE_DB" -v ON_ERROR_STOP=1 -f - < "database/$f.sql" 2>&1 | tee "$EVIDENCE/source-$f.log"
+          done
+          grep -Fq 'PACKAGE INTEGRITY TESTS PASSED' "$EVIDENCE/source-package_integrity_tests.log"
+          grep -Fq 'ALL STOCK LOGIC TESTS PASSED' "$EVIDENCE/source-package_stock_tests.log"
+          grep -Fq 'ALL ROLE SECURITY TESTS PASSED' "$EVIDENCE/source-package_role_tests.log"
+          snapshot > "$EVIDENCE/source-after.txt"
+          test "$(wc -l < "$EVIDENCE/source-after.txt")" -eq 6
+          diff -u "$EVIDENCE/source-before.txt" "$EVIDENCE/source-after.txt" | tee "$EVIDENCE/source-rollback-diff.txt"
+
+      - name: Create backup, verify SHA256 and reject tampering
+        run: |
+          set -euo pipefail
+          dump="$RUNNER_TEMP/mixue-ci.dump"
+          docker exec "$PG_CONTAINER" pg_dump -U postgres -Fc -d "$SOURCE_DB" > "$dump"
+          test -s "$dump"
+          (cd "$RUNNER_TEMP" && sha256sum mixue-ci.dump) > "$EVIDENCE/backup.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum -c "$EVIDENCE/backup.sha256") | tee "$EVIDENCE/backup-check.log"
+          cp "$dump" "$RUNNER_TEMP/mixue-ci-tampered.dump"
+          printf 'tampered' >> "$RUNNER_TEMP/mixue-ci-tampered.dump"
+          if [ "$(sha256sum "$dump" | cut -d' ' -f1)" = "$(sha256sum "$RUNNER_TEMP/mixue-ci-tampered.dump" | cut -d' ' -f1)" ]; then
+            echo 'FAIL: changed backup has identical digest'
+            exit 1
+          fi
+          echo 'PASS: modified backup rejected by SHA256 comparison' | tee "$EVIDENCE/tamper-check.log"
+          docker cp "$dump" "$PG_CONTAINER:/tmp/mixue-ci.dump"
+          docker exec "$PG_CONTAINER" pg_restore --list /tmp/mixue-ci.dump | tee "$EVIDENCE/archive-list.txt"
+
+      - name: Restore into independent database and reapply ACL
+        run: |
+          set -euo pipefail
+          SECONDS=0
+          docker exec "$PG_CONTAINER" pg_restore -U postgres --no-owner --no-acl --exit-on-error --single-transaction -d "$RECOVERY_DB" /tmp/mixue-ci.dump 2>&1 | tee "$EVIDENCE/restore.log"
+          echo "pg_restore command elapsed seconds: $SECONDS (not end-to-end RTO)" | tee "$EVIDENCE/restore-timing.txt"
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d "$RECOVERY_DB" -v ON_ERROR_STOP=1 -f - < database/package_recovery_permissions.sql 2>&1 | tee "$EVIDENCE/recovery-permissions.log"
+          docker exec -i -e 'PGOPTIONS=-c timezone=UTC' "$PG_CONTAINER" psql -X -U postgres -d "$RECOVERY_DB" -At -v ON_ERROR_STOP=1 -f - < database/package_snapshot_checks.sql > "$EVIDENCE/recovered-before.txt"
+          test "$(wc -l < "$EVIDENCE/recovered-before.txt")" -eq 6
+          diff -u "$EVIDENCE/source-after.txt" "$EVIDENCE/recovered-before.txt" | tee "$EVIDENCE/recovery-diff.txt"
+          echo 'PASS: all six dataset counts and content fingerprints match'
+
+      - name: Retest recovered database and verify rollback
+        run: |
+          set -euo pipefail
+          for f in package_integrity_tests package_stock_tests package_role_tests package_permission_check; do
+            docker exec -i "$PG_CONTAINER" psql -X -U postgres -d "$RECOVERY_DB" -v ON_ERROR_STOP=1 -f - < "database/$f.sql" 2>&1 | tee "$EVIDENCE/recovered-$f.log"
+          done
+          grep -Fq 'PACKAGE INTEGRITY TESTS PASSED' "$EVIDENCE/recovered-package_integrity_tests.log"
+          grep -Fq 'ALL STOCK LOGIC TESTS PASSED' "$EVIDENCE/recovered-package_stock_tests.log"
+          grep -Fq 'ALL ROLE SECURITY TESTS PASSED' "$EVIDENCE/recovered-package_role_tests.log"
+          docker exec -i -e 'PGOPTIONS=-c timezone=UTC' "$PG_CONTAINER" psql -X -U postgres -d "$RECOVERY_DB" -At -v ON_ERROR_STOP=1 -f - < database/package_snapshot_checks.sql > "$EVIDENCE/recovered-after.txt"
+          diff -u "$EVIDENCE/source-after.txt" "$EVIDENCE/recovered-after.txt" | tee "$EVIDENCE/recovered-rollback-diff.txt"
+          echo 'PASS: recovered business logic, integrity, permissions and data'
+
+      - name: Write test summary
+        run: |
+          {
+            echo '## Mixue database CI - PASS'
+            echo ''
+            echo '- PostgreSQL 17 schema and CP4 COMMIT/ROLLBACK'
+            echo '- 30 synthetic products and inventory rows'
+            echo '- Source and recovered stock, integrity and role tests'
+            echo '- Custom-format backup, SHA256 and tamper detection'
+            echo '- Independent restore, ACL reapplication and six matching snapshots'
+            echo ''
+            echo 'Only disposable synthetic databases were used. Windows scheduling, DPAPI/7-Zip encryption, OneDrive synchronization, Aiven and production RTO/RPO are outside this CI.'
+          } | tee -a "$GITHUB_STEP_SUMMARY" "$EVIDENCE/summary.md"
+
+      - name: Upload synthetic test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mixue-ci-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mixue-ci-evidence/
+          retention-days: 14
+          if-no-files-found: warn
